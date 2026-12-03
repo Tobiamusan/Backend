@@ -1,38 +1,26 @@
+
 {
-  "name": "backend",
-  "version": "1.0.0",
-  "description": "for internship",
-  "main": "index.js",
-  "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ogunbiyisamuelabayomi-hash/Backend.git"
-  },
-  "keywords": [],
-  "author": "Ogunbiyi Samuel Abayomi",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/ogunbiyisamuelabayomi-hash/Backend/issues"
-  },
-  "homepage": "https://github.com/ogunbiyisamuelabayomi-hash/Backend#readme",
-  "dependencies": {
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
-    "bcryptjs": "^3.0.3",
-    "cors": "^2.8.6",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "google-auth-library": "^11.3.4",
-    "jsonwebtoken": "^9.0.3",
-    "nodemailer": "^10.6.2",
-    "pg": "^8.23.1"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.14",
-    "prisma": "^7.10.1"
-  }
+"name": "hrstack",
+"version": "1.0.0",
+"description": "HRStack Backend API",
+"main": "src/server.js",
+"type": "module",
+"scripts": {
+"start": "node src/server.js",
+"dev": "nodemon src/server.js",
+"prisma:generate": "prisma generate",
+"prisma:migrate": "prisma migrate dev"
+},
+"dependencies": {
+"@prisma/adapter-pg": "^7.10.1",
+"@prisma/client": "^7.10.1",
+"dotenv": "^18.0.10",
+"express": "^5.3.0",
+"nodemailer": "^10.6.2",
+"pg": "^8.23.1"
+},
+"devDependencies": {
+"nodemon": "^3.1.11",
+"prisma": "^7.10.1"
+}
 }

@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accept HRStack Invitation</title>
+</head>
+<body>
+<h2>Welcome to HRStack</h2>
+<p>Complete your details to accept your employee invitation.</p>
+
+<form id="acceptForm">
+<input type="text" id="firstName" placeholder="First name" required>
+<br><br>
+
+<input type="text" id="lastName" placeholder="Last name" required>
+<br><br>
+
+<input type="text" id="jobTitle" placeholder="Job title">
+<br><br>
+
+<input type="text" id="department" placeholder="Department">
+<br><br>
+
+<input type="text" id="phone" placeholder="Phone number">
+<br><br>
+
+<button type="submit">Accept Invitation</button>
+</form>
+
+<p id="message"></p>
+
+<script>
+const form = document.getElementById("acceptForm");
+const message = document.getElementById("message");
+
+const token = new URLSearchParams(window.location.search).get("token");
+
+form.addEventListener("submit", async (event) => {
+event.preventDefault();
+
+try {
+const response = await fetch("/api/invitations/accept", {
+method: "POST",
+headers: {
+"Content-Type": "application/json"
+},
+body: JSON.stringify({
+token,
+firstName: document.getElementById("firstName").value,
+lastName: document.getElementById("lastName").value,
+jobTitle: document.getElementById("jobTitle").value,
+department: document.getElementById("department").value,
+phone: document.getElementById("phone").value
+})
+});
+
+const result = await response.json();
+message.textContent = result.message;
+
+if (response.ok) {
+form.reset();
+}
+} catch (error) {
+message.textContent = "Something went wrong. Please try again.";
+}
+});
+</script>
+</body>
+</html>
