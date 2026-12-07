@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accept HRStack Invitation</title>
+</head>
+<body>
+<h2>Accept Your HRStack Invitation</h2>
+
+<form id="acceptForm">
+<input type="email" id="email" placeholder="Invited email address" required>
+<input type="password" id="password" placeholder="Your password" required>
+<button type="button" id="loginButton">Log in</button>
+
+<hr>
+
+<input type="text" id="fullName" placeholder="Full name" required>
+<input type="text" id="department" placeholder="Department">
+<input type="text" id="jobTitle" placeholder="Job title">
+
+<button type="submit">Accept Invitation</button>
+</form>
+
+<p id="message"></p>
+
+<script>
+const API = "http://localhost:8080";
+const token = new URLSearchParams(window.location.search).get("token");
+let authToken = "";
+
+const message = document.getElementById("message");
+
+document.getElementById("loginButton").addEventListener("click", async () => {
+try {
+const response = await fetch(`${API}/api/auth/login`, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+email: document.getElementById("email").value,
+password: document.getElementById("password").value
+})
+});
+
+const data = await response.json();
+
+if (!response.ok) throw new Error(data.message || "Login failed");
+
+authToken = data.token;
+message.textContent = "Login successful. Complete your details below.";
+} catch (error) {
+message.textContent = error.message;
+}
+});
+
+document.getElementById("acceptForm").addEventListener("submit", async (event) => {
+event.preventDefault();
+
+if (!token) {
+message.textContent = "Invitation token is missing.";
+return;
+}
+
+if (!authToken) {
+message.textContent = "Please log in first.";
+return;
+}
+
+try {
+const response = await fetch(`${API}/api/workspace/invites/accept`, {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"Authorization": `Bearer ${authToken}`
+},
+body: JSON.stringify({
+token,
+fullName: document.getElementById("fullName").value,
+department: document.getElementById("department").value,
+jobTitle: document.getElementById("jobTitle").value
+})
+});
+
+const data = await response.json();
+
+if (!response.ok) throw new Error(data.message || "Acceptance failed");
+
+message.textContent = data.message;
+} catch (error) {
+message.textContent = error.message;
+}
+});
+</script>
+</body>
+</html>

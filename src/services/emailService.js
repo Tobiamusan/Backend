@@ -58,8 +58,26 @@ async function sendPasswordResetEmail(to, tokenOrUrl) {
   });
 }
 
+async function sendInvitationEmail(to, inviteUrl) {
+if (!transporter) {
+logger.info(
+`[DEV INVITATION EMAIL] To: ${to} | Invitation Link: ${inviteUrl}`
+);
+return { mocked: true };
+}
+
+return sendEmail({
+to,
+subject: "You're invited to join HRStack",
+text: `You have been invited to join HRStack. Accept your invitation here: ${inviteUrl}`,
+html: `<p>You have been invited to join HRStack.</p>
+<p><a href="${inviteUrl}">Accept your invitation</a></p>`,
+});
+}
+
 module.exports = {
   sendEmail,
   sendVerificationEmail,
   sendPasswordResetEmail,
+  sendInvitationEmail,
 };

@@ -1,5 +1,11 @@
 const express = require("express");
 const workspaceController = require("../controllers/workspaceController");
+
+const {
+  authenticateUser,
+  authenticateAndScope,
+} = require("../middleware/tenantContext");
+
 const {
   validateUpdateWorkspace,
   validateCreateRole,
@@ -16,6 +22,10 @@ const {
 
 const router = express.Router();
 
+router.post("/invites/accept", authenticateUser, validateAcceptInvite, workspaceController.acceptInvite);
+
+router.use(authenticateAndScope);
+
 // Workspace settings
 router.get("/", workspaceController.getWorkspace);
 router.patch("/", validateUpdateWorkspace, workspaceController.updateWorkspace);
@@ -27,7 +37,6 @@ router.post("/roles", validateCreateRole, workspaceController.createRole);
 // Invites
 router.get("/invites", workspaceController.getInvites);
 router.post("/invites", validateCreateInvite, workspaceController.createInvite);
-router.post("/invites/accept", validateAcceptInvite, workspaceController.acceptInvite);
 router.delete("/invites/:id", validateIdParam, workspaceController.revokeInvite);
 
 // Employees
@@ -46,6 +55,9 @@ router.post("/check-ins", validateSubmitCheckIn, workspaceController.submitCheck
 // Pulse Surveys
 router.get("/surveys", workspaceController.getSurveys);
 router.post("/surveys", validateCreateSurvey, workspaceController.createSurvey);
-router.post("/surveys/:id/responses", validateSubmitSurveyResponse, workspaceController.submitSurveyResponse);
+router.post(
+  "/surveys/:id/responses",
+   validateIdParam, validateSubmitSurveyResponse,
+   workspaceController.submitSurveyResponse);
 
 module.exports = router;

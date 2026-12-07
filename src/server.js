@@ -1,6 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 const prisma = require("./config/prisma");
 const { env, validateEnv } = require("./config/env");
 const { LOCAL_UPLOAD_DIR } = require("./config/storage");
@@ -18,20 +19,21 @@ const documentRoutes = require("./routes/documentRoutes");
 
 validateEnv();
 
-const tenantContext =
-  typeof tenantContextModule === "function"
-    ? tenantContextModule
-    : Object.values(tenantContextModule).find((fn) => typeof fn === "function");
+const tenantContext = tenantContextModule.authenticateAndScope;
 
 if (!tenantContext) {
-  throw new Error(
-    `tenantContext.js did not export a middleware function. Found keys: ${Object.keys(tenantContextModule).join(", ")}`
-  );
+throw new Error(
+"authenticateAndScope middleware is not exported from tenantContext.js"
+);
 }
 
 const app = express();
 
 app.use(express.json());
+
+app.get("/accept-invitation", (req, res) => {
+res.sendFile(path.join(__dirname, "../public/accept-invitation.html"));
+});
 
 // Allow requests from local frontend and Google OAuth test pages
 app.use(
@@ -67,7 +69,7 @@ app.use("/employee", employeeRoutes);
 app.use("/notifications", notificationRoutes);
 
 // Milestone 1 tenant routes
-app.use("/api/workspace", tenantContext, workspaceRoutes);
+app.use("/api/workspace", workspaceRoutes);;
 app.use("/api/leave", tenantContext, leaveRoutes);
 app.use("/api/documents", tenantContext, documentRoutes);
 

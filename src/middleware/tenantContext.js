@@ -3,6 +3,53 @@ const jwt = require("jsonwebtoken");
 const prisma = require("../config/prisma");
 const { env } = require("../config/env");
 
+async function authenticateUser(req, res, next) {
+try {
+const authHeader = req.headers.authorization || "";
+const token = authHeader.startsWith("Bearer ")
+? authHeader.slice(7).trim()
+: null;
+
+if (!token) {
+return res.status(401).json({
+error: "Authentication token required",
+code: "UNAUTHORIZED",
+});
+}
+
+const payload = jwt.verify(token, env.jwtSecret);
+
+const tokenHash = crypto
+.createHash("sha256")
+.update(token)
+.digest("hex");
+
+const revoked = await prisma.revokedToken.findUnique({
+where: { tokenHash },
+});
+
+if (revoked) {
+return res.status(401).json({
+error: "Token has been revoked",
+code: "TOKEN_REVOKED",
+});
+}
+
+req.auth = {
+userId: payload.userId,
+token,
+tokenHash,
+};
+
+return next();
+} catch (err) {
+return res.status(401).json({
+error: "Invalid or expired token",
+code: "UNAUTHORIZED",
+});
+}
+}
+
 async function authenticateAndScope(req, res, next) {
   try {
     const authHeader = req.headers.authorization || "";
@@ -66,4 +113,4 @@ function requireRole(...allowedRoles) {
   };
 }
 
-module.exports = { authenticateAndScope, requireRole };
+module.exports = { authenticateUser, authenticateAndScope, requireRole };
