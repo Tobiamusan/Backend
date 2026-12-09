@@ -1,4 +1,5 @@
 
+const { loginUser } = require("../features/taskFlows/services/authService");
 const { signupUser, 
     forgotPasswordUser,
     resetPasswordUser,
@@ -34,6 +35,20 @@ const signup = async (req, res) => {
     return res.status(error.statusCode || 500).json({
       message: error.statusCode ? error.message : "Something went wrong during signup",
     });
+  }
+};
+
+// Login API embedded by Elder Michael 
+
+const login = async (req, res, next) => {
+  try {
+    const result = await loginUser(req.body.email, req.body.password);
+    return res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    return next(error);
   }
 };
 
@@ -160,6 +175,7 @@ return res.status(200).json({
 
 module.exports = { 
     signup, 
+    login,
     forgotPassword, 
     resetPassword,
     verifyEmail,

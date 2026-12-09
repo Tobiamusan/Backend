@@ -2,6 +2,7 @@
 const { OAuth2Client } = require("google-auth-library");
 const prisma = require("../config/prisma");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 
 
 // Create a Google OAuth client
@@ -77,9 +78,21 @@ const jwtToken = jwt.sign(
   { expiresIn: "1d" }
 );
 
+const refreshToken = crypto.randomBytes(64).toString("hex");
+const refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
+
+await prisma.refreshToken.create({
+  data: {
+    tokenHash: refreshTokenHash,
+    userId: user.id,
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+  },
+});
+
 // Return the token and safe user details
 return {
   token: jwtToken,
+  refreshToken: refreshToken,
   user: {
     id: user.id,
     email: user.email,
