@@ -2,32 +2,34 @@
 const express = require("express");
 
 const {
+  validateSignup,
   validateLogin,
   validateRefreshToken,
+  validateEmail,
+  validateResetPassword,
   validateVerification,
 } = require("../middleware/requestValidation");
 
-const { verifyEmail } = require("../features/taskFlows/controllers/verifyEmailController");
-const { login } = require("../controllers/authController");
-const { refreshToken } = require("../controllers/refreshToken");
+const {
+  signup,
+  login,
+  forgotPassword,
+  resetPassword,
+  verifyEmail,
+  googleAuth,
+} = require("../controllers/authController");
 
-const { signup, 
-    login,
-    forgotPassword,
-    resetPassword,
-    verifyEmail,
-    googleAuth
- } = require("../controllers/authController");
+const { refreshToken } = require("../controllers/refreshToken");
 
 const router = express.Router();
 
-const { validateSignup, validateEmail, validateResetPassword, validateVerification } = require("../middleware/requestValidation");
 // Signup route
 router.post("/signup", validateSignup, signup);
 
-//Login route
+// Login route
 router.post("/login", validateLogin, login);
 
+// Refresh token route
 router.post("/refresh-token", validateRefreshToken, refreshToken);
 
 // Forgot password route
