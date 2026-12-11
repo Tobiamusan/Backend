@@ -1,3 +1,4 @@
+
 const {
   normalizeWorkspaceSlug,
   isWorkspaceSlugAvailable,
@@ -8,6 +9,7 @@ const checkSlug = async (req, res, next) => {
   try {
     const slug = normalizeWorkspaceSlug(req.params.slug);
     const available = await isWorkspaceSlugAvailable(slug);
+
     return res.status(200).json({ slug, available });
   } catch (error) {
     return next(error);
@@ -16,11 +18,20 @@ const checkSlug = async (req, res, next) => {
 
 const create = async (req, res, next) => {
   try {
+    const ownerId = req.user?.id || req.user?.userId;
+
+    if (!ownerId) {
+      return res.status(401).json({
+        message: "Authentication required.",
+      });
+    }
+
     const workspace = await createWorkspace(
-      req.body.ownerId,
+      ownerId,
       req.body.name,
       req.body.slug
     );
+
     return res.status(201).json({
       message: "Workspace created successfully",
       workspace,

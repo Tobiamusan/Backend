@@ -1,3 +1,4 @@
+
 const prisma = require("../../../config/prisma");
 
 const normalizeWorkspaceSlug = (value) =>
@@ -9,6 +10,7 @@ const normalizeWorkspaceSlug = (value) =>
 
 const isWorkspaceSlugAvailable = async (value) => {
   const slug = normalizeWorkspaceSlug(value);
+
   if (!slug) {
     return false;
   }
@@ -16,6 +18,7 @@ const isWorkspaceSlugAvailable = async (value) => {
   const workspace = await prisma.workspace.findUnique({
     where: { slug },
   });
+
   return !workspace;
 };
 
@@ -23,11 +26,18 @@ const createWorkspace = async (ownerId, name, requestedSlug) => {
   const normalizedName = String(name || "").trim();
   const slug = normalizeWorkspaceSlug(requestedSlug);
 
+  if (!ownerId) {
+    const error = new Error("Workspace owner is required");
+    error.statusCode = 400;
+    throw error;
+  }
+
   if (!normalizedName) {
     const error = new Error("Workspace name is required");
     error.statusCode = 400;
     throw error;
   }
+
   if (!slug) {
     const error = new Error("A valid workspace slug is required");
     error.statusCode = 400;
@@ -41,8 +51,24 @@ const createWorkspace = async (ownerId, name, requestedSlug) => {
   }
 
   try {
-    return await prisma.workspace.create({
-      data: { name: normalizedName, slug, ownerId },
+    return await prisma.$transaction(async (tx) => {
+      const workspace = await tx.workspace.create({
+        data: {
+          name: normalizedName,
+          slug,
+          ownerId,
+        },
+      });
+
+      await tx.workspaceMember.create({
+        data: {
+          workspaceId: workspace.id,
+          userId: ownerId,
+          role: "ADMIN",
+        },
+      });
+
+      return workspace;
     });
   } catch (error) {
     if (error.code === "P2002") {
@@ -50,6 +76,7 @@ const createWorkspace = async (ownerId, name, requestedSlug) => {
       conflict.statusCode = 409;
       throw conflict;
     }
+
     throw error;
   }
 };
